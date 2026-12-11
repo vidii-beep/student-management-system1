@@ -178,9 +178,10 @@ export const StudentsPage: React.FC = () => {
       header: "Student Name",
       sortable: true,
       render: (s) => (
-        <div>
-          <p className="font-medium text-slate-900 dark:text-slate-100">{s.first_name} {s.last_name}</p>
-          <p className="text-xs text-slate-500">{s.email || "No email"}</p>
+        <div className="flex items-center gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-rose-200/15 bg-gradient-to-br from-rose-200/15 to-amber-200/10 text-xs font-bold text-amber-100">{`${s.first_name[0] || "S"}${s.last_name[0] || ""}`.toUpperCase()}</span>
+          <div className="min-w-0"><p className="font-semibold text-slate-900 dark:text-slate-100">{s.first_name} {s.last_name}</p>
+          <p className="text-xs text-slate-500">{s.email || "No email"}</p></div>
         </div>
       ),
     },

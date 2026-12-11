@@ -1,4 +1,5 @@
 import React from "react";
+import CountUp from "./CountUp";
 
 interface StatCardProps {
   title: string;
@@ -6,6 +7,9 @@ interface StatCardProps {
   subtitle?: string;
   icon: React.ReactNode;
   accent?: "indigo" | "emerald" | "amber" | "sky" | "rose";
+  prefix?: string;
+  suffix?: string;
+  valueSize?: "default" | "large";
 }
 
 const ACCENT_BG: Record<NonNullable<StatCardProps["accent"]>, string> = {
@@ -22,7 +26,16 @@ export const StatCard: React.FC<StatCardProps> = ({
   subtitle,
   icon,
   accent = "indigo",
+  prefix = "",
+  suffix = "",
+  valueSize = "default",
 }) => {
+  const numericValue = typeof value === "number"
+    ? value
+    : value.trim() !== "" && Number.isFinite(Number(value))
+      ? Number(value)
+      : null;
+
   return (
     <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
       <div className="flex items-start justify-between gap-3">
@@ -30,8 +43,8 @@ export const StatCard: React.FC<StatCardProps> = ({
           <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
             {title}
           </p>
-          <p className="tabular-nums mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">
-            {value}
+          <p className={`tabular-nums mt-2 ${valueSize === "large" ? "text-4xl sm:text-5xl" : "text-3xl sm:text-4xl"} font-extrabold text-slate-900 dark:text-white`}>
+            {numericValue !== null ? <CountUp from={0} to={numericValue} duration={1.4} trigger="load" easing="easeOut" separator="," prefix={prefix} suffix={suffix} /> : value}
           </p>
           {subtitle && (
             <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>

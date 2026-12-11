@@ -2,6 +2,21 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+.dark {
+  color-scheme: dark;
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f4f4f5;
+  --color-slate-200: #e4e4e7;
+  --color-slate-300: #d4d4d8;
+  --color-slate-400: #a1a1aa;
+  --color-slate-500: #71717a;
+  --color-slate-600: #52525b;
+  --color-slate-700: #27272a;
+  --color-slate-800: #18181b;
+  --color-slate-900: #09090b;
+  --color-slate-950: #000000;
+}
+
 @layer base {
   body {
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -33,4 +48,108 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.55);
+}
+
+/* Authenticated ERP visual system. Kept under .app-shell so the login page
+   continues to use its own existing visual language. */
+.app-shell {
+  --color-slate-50: #181513;
+  --color-slate-100: #211c19;
+  --color-slate-200: #302823;
+  --color-slate-300: #41362f;
+  --color-slate-400: #a99a8f;
+  --color-slate-500: #938378;
+  --color-slate-600: #c1b4a9;
+  --color-slate-700: #d3c9c0;
+  --color-slate-800: #251f1b;
+  --color-slate-900: #191512;
+  --color-slate-950: #100d0c;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background:
+    radial-gradient(ellipse at 74% -10%, rgba(137, 79, 67, .17), transparent 38rem),
+    radial-gradient(ellipse at 5% 54%, rgba(144, 94, 60, .08), transparent 34rem),
+    #100d0c;
+  color: #eee6df;
+  color-scheme: dark;
+}
+
+.app-shell::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+  background-image: linear-gradient(rgba(255,255,255,.012) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.012) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent 75%);
+}
+
+.app-shell * { scrollbar-color: rgba(205, 164, 140, .32) transparent; }
+.app-shell h1, .app-shell h2, .app-shell h3, .app-shell h4 { color: #f4ece5; letter-spacing: -.025em; }
+.app-shell p, .app-shell label { text-wrap: pretty; }
+
+.app-shell [class~="bg-white"],
+.app-shell [class~="dark:bg-white"] {
+  background-color: rgba(35, 29, 25, .78) !important;
+}
+.app-shell [class*="bg-slate-50"],
+.app-shell [class*="bg-slate-100"] {
+  background-color: rgba(255,255,255,.035) !important;
+}
+.app-shell [class*="bg-slate-800"] { background-color: rgba(255,255,255,.055) !important; }
+.app-shell [class*="border-slate-100"],
+.app-shell [class*="border-slate-200"],
+.app-shell [class*="border-slate-300"] { border-color: rgba(235, 210, 194, .10) !important; }
+.app-shell [class*="border-slate-700"],
+.app-shell [class*="border-slate-800"] { border-color: rgba(235, 210, 194, .11) !important; }
+.app-shell [class*="text-indigo-600"], .app-shell [class*="text-indigo-700"], .app-shell [class*="text-indigo-400"] { color: #e5b99e !important; }
+.app-shell [class*="text-sky-600"], .app-shell [class*="text-sky-700"], .app-shell [class*="text-sky-400"] { color: #b7c9c6 !important; }
+.app-shell [class*="bg-indigo-600"] {
+  background: linear-gradient(135deg, #a76f5b, #805345) !important;
+  box-shadow: 0 8px 22px rgba(114, 65, 52, .22);
+}
+.app-shell [class*="bg-indigo-600"]:hover { background: linear-gradient(135deg, #bb816a, #93604f) !important; }
+.app-shell [class*="bg-indigo-50"], .app-shell [class*="bg-indigo-950"] { background-color: rgba(171, 111, 89, .14) !important; }
+.app-shell [class*="bg-sky-50"], .app-shell [class*="bg-sky-950"] { background-color: rgba(111, 153, 153, .12) !important; }
+.app-shell [class*="bg-emerald-50"], .app-shell [class*="bg-emerald-950"] { background-color: rgba(105, 146, 118, .13) !important; }
+.app-shell [class*="bg-amber-50"], .app-shell [class*="bg-amber-950"] { background-color: rgba(176, 133, 76, .15) !important; }
+.app-shell [class*="bg-rose-50"], .app-shell [class*="bg-rose-950"] { background-color: rgba(174, 94, 91, .14) !important; }
+
+.app-shell .rounded-2xl.border,
+.app-shell .rounded-xl.border {
+  border-color: rgba(235, 210, 194, .11);
+  box-shadow: 0 14px 42px rgba(0,0,0,.13), inset 0 1px 0 rgba(255,255,255,.025);
+  backdrop-filter: blur(14px);
+  transition: border-color .22s ease, box-shadow .22s ease, transform .22s ease;
+}
+.app-shell .rounded-2xl.border:hover { border-color: rgba(222, 177, 150, .22); }
+.app-shell table thead { background: rgba(255,255,255,.035); }
+.app-shell tbody tr:hover { background-color: rgba(218, 170, 142, .055); }
+.app-shell input:not([type="checkbox"]):not([type="radio"]),
+.app-shell textarea,
+.app-shell select {
+  border-color: rgba(235, 210, 194, .14) !important;
+  background-color: rgba(17, 14, 12, .72) !important;
+  color: #f0e8e1 !important;
+  color-scheme: dark;
+}
+.app-shell input::placeholder, .app-shell textarea::placeholder { color: #88786e; }
+.app-shell input:focus, .app-shell textarea:focus, .app-shell select:focus { border-color: rgba(216, 162, 133, .58) !important; box-shadow: 0 0 0 3px rgba(194, 133, 108, .12); outline: none; }
+.app-shell .space-y-5 > div:first-child:not(.relative) h1 { font-size: clamp(1.55rem, 2.4vw, 2rem); }
+.app-shell .space-y-5 > div:first-child:not(.relative) { position: relative; padding-bottom: .85rem; }
+.app-shell .space-y-5 > div:first-child:not(.relative)::after { position: absolute; bottom: 0; left: 0; width: 42px; height: 2px; border-radius: 9px; background: linear-gradient(90deg, #d4a58a, transparent); content: ""; }
+.app-shell .shadow-xs { box-shadow: 0 10px 30px rgba(0,0,0,.14); }
+.app-shell .animate-pulse { background-color: rgba(255,255,255,.05); }
+.app-shell .recharts-cartesian-grid line { stroke: rgba(233,213,198,.10); }
+.app-shell .recharts-text { fill: #b7a89d; }
+.app-shell .recharts-default-tooltip { border: 1px solid rgba(235,210,194,.16) !important; border-radius: 12px; background: #211b18 !important; box-shadow: 0 12px 32px rgba(0,0,0,.32); }
+.app-shell .space-y-6 > .relative.overflow-hidden.rounded-2xl > img:first-child { height: 250px; }
+.app-shell .space-y-6 > .relative.overflow-hidden.rounded-2xl { border-color: rgba(231, 185, 158, .18); box-shadow: 0 28px 70px rgba(0,0,0,.28), 0 0 45px rgba(141,83,67,.11); }
+.app-shell .space-y-6 > .rounded-2xl.border.bg-white:first-child { border-color: rgba(231,185,158,.16); }
+
+@media (max-width: 640px) {
+  .app-shell .space-y-5 > div:first-child:not(.relative) { align-items: flex-start; }
+  .app-shell .space-y-5 > div:first-child:not(.relative) > div:last-child { flex-wrap: wrap; }
 }

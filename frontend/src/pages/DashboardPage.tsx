@@ -35,8 +35,10 @@ import { StatCard } from "../components/ui/StatCard";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { useAuth } from "../contexts/AuthContext";
 import { apiClient } from "../services/apiClient";
+import campusHeroImg from "../assets/images/campus-hero.jpg";
+import eventsBannerImg from "../assets/images/events-banner.jpg";
 
-const CHART_COLORS = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"];
+const CHART_COLORS = ["#c58e75", "#a97b68", "#cfac7c", "#8d9d91", "#bd7771", "#b29aaf"];
 
 function formatCurrency(val: number | string | undefined) {
   const num = Number(val || 0);
@@ -116,36 +118,48 @@ export const DashboardPage: React.FC = () => {
     const recentStudents = (data.recent_students || []) as Array<Record<string, unknown>>;
     const upcomingExams = (data.upcoming_examinations || []) as Array<Record<string, unknown>>;
     const recentPayments = (data.recent_payments || []) as Array<Record<string, unknown>>;
+    const attendanceTotal = Object.values(attRaw).reduce((sum, value) => sum + Number(value || 0), 0);
+    const attendanceRate = attendanceTotal ? Math.round((Number(attRaw.Present || 0) / attendanceTotal) * 100) : 0;
+    const examAverage = examPerf.length ? Math.round(examPerf.reduce((sum, row) => sum + Number(row.average_percentage || 0), 0) / examPerf.length) : 0;
 
     return (
       <div className="space-y-6">
-        {/* Header + Quick Actions */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Institutional Overview</h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Live metrics aggregated across all 20 relational tables
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              to="/students"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-            >
-              Manage Students <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-            <Link
-              to="/attendance"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-            >
-              Mark Attendance
-            </Link>
-            <Link
-              to="/fees"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-            >
-              Record Payment
-            </Link>
+        {/* Header Banner + Quick Actions */}
+        <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-900 shadow-xs dark:border-slate-800">
+          <img
+            src={campusHeroImg}
+            alt="CampusCore institutional campus"
+            className="h-44 w-full object-cover opacity-55 sm:h-48"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-slate-950/35" />
+          <div className="absolute inset-0 flex flex-col justify-between p-5 sm:flex-row sm:items-end sm:p-6">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-rose-200">CampusCore Executive Console</p>
+              <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Welcome back, {user?.username}</h1>
+              <p className="mt-1 text-sm text-slate-200/90">
+                Your institutional overview <span className="mx-1 text-rose-200/60">·</span> Administrator
+              </p>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2 sm:mt-0">
+              <Link
+                to="/students"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
+              >
+                Manage Students <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                to="/attendance"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-sm hover:bg-white/20"
+              >
+                Mark Attendance
+              </Link>
+              <Link
+                to="/fees"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-sm hover:bg-white/20"
+              >
+                Record Payment
+              </Link>
+            </div>
           </div>
         </div>
 
@@ -159,6 +173,8 @@ export const DashboardPage: React.FC = () => {
           <StatCard title="Enrollments" value={stats.total_enrollments ?? 0} subtitle="Semester registrations" icon={<Users className="h-5 w-5" />} accent="emerald" />
           <StatCard title="Fee Collected" value={formatCurrency(stats.total_fee_collection)} subtitle="Verified payments" icon={<CreditCard className="h-5 w-5" />} accent="emerald" />
           <StatCard title="Pending Fees" value={formatCurrency(stats.pending_fee_amount)} subtitle="Outstanding balance" icon={<CreditCard className="h-5 w-5" />} accent="rose" />
+          <StatCard title="Attendance" value={attendanceRate} suffix="%" subtitle={`${attendanceTotal} recorded sessions`} icon={<ClipboardCheck className="h-5 w-5" />} accent="emerald" />
+          <StatCard title="Avg Exam Score" value={examAverage} suffix="%" subtitle="Across recorded examinations" icon={<Award className="h-5 w-5" />} accent="amber" />
         </div>
 
         {/* Charts Row 1 */}
@@ -335,19 +351,25 @@ export const DashboardPage: React.FC = () => {
     const assignedSubjects = (data.assigned_subjects || []) as Array<Record<string, unknown>>;
     const timetable = (data.timetable || []) as Array<Record<string, unknown>>;
     const upcomingExams = (data.upcoming_examinations || []) as Array<Record<string, unknown>>;
+    const facultyMetric = (key: string, fallback: number) => {
+      const value = Number(stats[key]);
+      return Number.isFinite(value) && value >= 0 ? value : fallback;
+    };
+    const assignedStudents = Number(stats.assigned_students ?? data.assigned_student_count);
 
     return (
       <div className="space-y-6">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Faculty Workspace</p>
+            <div className="flex items-center gap-4">
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-rose-200/20 bg-gradient-to-br from-rose-200/20 to-amber-200/10 text-lg font-bold text-amber-100">{String(profile.faculty_name || user?.username || "F").split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</span>
+              <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-rose-200/80">Welcome back · Faculty Workspace</p>
               <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
                 {String(profile.faculty_name || user?.username)}
               </h1>
               <p className="text-sm text-slate-500 dark:text-slate-400">
                 {String(profile.designation || "Faculty")} · {String(profile.department_name || "")} · Joined {String(profile.joining_date || "—")}
-              </p>
+              </p></div>
             </div>
             <div className="flex gap-2">
               <Link to="/attendance" className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">
@@ -361,10 +383,10 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard title="Assigned Subjects" value={stats.assigned_subjects ?? 0} icon={<BookOpen className="h-5 w-5" />} accent="indigo" />
-          <StatCard title="Assigned Students" value={stats.assigned_students ?? 0} icon={<GraduationCap className="h-5 w-5" />} accent="sky" />
-          <StatCard title="Timetable Slots" value={stats.timetable_classes ?? 0} icon={<CalendarClock className="h-5 w-5" />} accent="emerald" />
-          <StatCard title="Subject Exams" value={stats.upcoming_exams ?? 0} icon={<Award className="h-5 w-5" />} accent="amber" />
+          <StatCard title="Assigned Subjects" value={facultyMetric("assigned_subjects", assignedSubjects.length)} icon={<BookOpen className="h-5 w-5" />} accent="indigo" valueSize="large" />
+          <StatCard title="Assigned Students" value={Number.isFinite(assignedStudents) && assignedStudents >= 0 ? assignedStudents : 0} icon={<GraduationCap className="h-5 w-5" />} accent="sky" valueSize="large" />
+          <StatCard title="Timetable Slots" value={facultyMetric("timetable_classes", timetable.length)} icon={<CalendarClock className="h-5 w-5" />} accent="emerald" valueSize="large" />
+          <StatCard title="Subject Exams" value={facultyMetric("upcoming_exams", upcomingExams.length)} icon={<Award className="h-5 w-5" />} accent="amber" valueSize="large" />
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
@@ -431,14 +453,16 @@ export const DashboardPage: React.FC = () => {
       {/* Student Personal Profile Card */}
       <div className="rounded-2xl border border-slate-200/80 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
+          <div className="relative min-h-16 pl-20">
+            <span className="absolute left-0 top-1 grid h-16 w-16 place-items-center rounded-full border border-rose-200/20 bg-gradient-to-br from-rose-200/20 to-amber-200/10 text-xl font-bold text-amber-100">{`${String(profile.first_name || user?.username || "S")[0]}${String(profile.last_name || "")[0]}`.toUpperCase()}</span>
             <div className="flex items-center gap-2.5">
               <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
                 {String(profile.roll_number || "STUDENT")}
               </span>
               <span className="text-xs text-slate-500">Admission {String(profile.admission_year || "—")}</span>
             </div>
-            <h1 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
+            <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-rose-200/80">Welcome back</p>
+            <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">
               {String(profile.first_name || "")} {String(profile.last_name || user?.username)}
             </h1>
             <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
@@ -456,7 +480,7 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard title="Attendance" value={`${stats.attendance_percentage ?? 0}%`} subtitle={`${stats.attendance_total ?? 0} total sessions`} icon={<ClipboardCheck className="h-5 w-5" />} accent="emerald" />
+        <StatCard title="Attendance" value={Number(stats.attendance_percentage ?? 0)} suffix="%" subtitle={`${stats.attendance_total ?? 0} total sessions`} icon={<ClipboardCheck className="h-5 w-5" />} accent="emerald" />
         <StatCard title="Assessments" value={stats.exams_taken ?? 0} subtitle="Graded exams" icon={<Award className="h-5 w-5" />} accent="indigo" />
         <StatCard title="Pending Fee" value={formatCurrency(feeSummary.pending_balance)} subtitle={`Paid ${formatCurrency(feeSummary.total_paid)}`} icon={<CreditCard className="h-5 w-5" />} accent={feeSummary.pending_balance > 0 ? "amber" : "emerald"} />
         <StatCard title="Issued Books" value={stats.issued_books ?? 0} subtitle="Currently borrowed" icon={<BookMarked className="h-5 w-5" />} accent="sky" />
@@ -560,6 +584,17 @@ const CampusFeedRow: React.FC<{
           <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Upcoming College Events</h3>
         </div>
         <Link to="/events" className="text-xs font-medium text-indigo-600 hover:underline">Calendar</Link>
+      </div>
+      <div className="relative mb-3 overflow-hidden rounded-xl">
+        <img
+          src={eventsBannerImg}
+          alt="Campus auditorium symposium"
+          className="h-28 w-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent" />
+        <span className="absolute bottom-2 left-3 text-[11px] font-semibold tracking-wide text-white/95">
+          Featured Campus Gatherings &amp; Symposiums
+        </span>
       </div>
       <div className="space-y-3">
         {events.length === 0 && <p className="text-xs text-slate-500">No upcoming events.</p>}

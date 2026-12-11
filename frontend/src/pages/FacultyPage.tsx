@@ -120,9 +120,10 @@ export const FacultyPage: React.FC = () => {
       key: "faculty_name",
       header: "Faculty Member",
       render: (f) => (
-        <div>
-          <p className="font-semibold text-slate-900 dark:text-slate-100">{f.faculty_name}</p>
-          <p className="text-xs text-slate-500">{f.email || "No email"}</p>
+        <div className="flex items-center gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-sky-200/15 bg-gradient-to-br from-sky-200/15 to-rose-200/10 text-xs font-bold text-sky-100">{f.faculty_name.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</span>
+          <div className="min-w-0"><p className="font-semibold text-slate-900 dark:text-slate-100">{f.faculty_name}</p>
+          <p className="text-xs text-slate-500">{f.email || "No email"}</p></div>
         </div>
       ),
     },

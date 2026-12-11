@@ -7,6 +7,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { apiClient } from "../services/apiClient";
 import { Department } from "../types/models";
+import campusHeroImg from "../assets/images/campus-hero.jpg";
 
 export const DepartmentsPage: React.FC = () => {
   const { user } = useAuth();
@@ -159,6 +160,25 @@ export const DepartmentsPage: React.FC = () => {
           </button>
         )}
       </div>
+
+      {!loading && departments.length > 0 && <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {departments.slice(0, 3).map((department) => (
+          <article key={department.department_id} className="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900">
+            <div className="relative h-24 overflow-hidden"><img src={campusHeroImg} alt="University campus" className="h-full w-full object-cover opacity-70 transition duration-500 group-hover:scale-105" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#17110f]/90 via-[#17110f]/35 to-transparent" />
+              <span className="absolute bottom-3 left-4 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-widest text-amber-100 backdrop-blur">{department.department_code || "ACADEMIC UNIT"}</span>
+            </div>
+            <div className="p-4"><h2 className="text-base font-bold text-slate-900 dark:text-white">{department.department_name}</h2>
+              <p className="mt-1 line-clamp-2 min-h-9 text-xs leading-relaxed text-slate-500">{department.description || "Academic department and learning community."}</p>
+              <div className="mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                <div><p className="text-base font-bold text-amber-100">{department.student_count ?? 0}</p><p className="text-[10px] uppercase tracking-wider text-slate-500">Students</p></div>
+                <div><p className="text-base font-bold text-amber-100">{department.faculty_count ?? 0}</p><p className="text-[10px] uppercase tracking-wider text-slate-500">Faculty</p></div>
+                <div><p className="text-base font-bold text-amber-100">{department.course_count ?? 0}</p><p className="text-[10px] uppercase tracking-wider text-slate-500">Courses</p></div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>}
 
       <DataTable
         columns={columns}

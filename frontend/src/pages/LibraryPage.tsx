@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { BookPlus, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { BookMarked, BookOpen, BookPlus, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { ColumnDef, DataTable } from "../components/ui/DataTable";
 import { Modal } from "../components/ui/Modal";
@@ -8,6 +8,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { apiClient } from "../services/apiClient";
 import { BookIssue, LibraryBook, Student } from "../types/models";
+import libraryBannerImg from "../assets/images/library-banner.jpg";
 
 export const LibraryPage: React.FC = () => {
   const { user } = useAuth();
@@ -141,9 +142,12 @@ export const LibraryPage: React.FC = () => {
       key: "book_title",
       header: "Book Title",
       render: (b) => (
-        <div>
+        <div className="flex items-center gap-3">
+          <span className="grid h-11 w-9 shrink-0 place-items-center rounded-r-md rounded-l-sm border-l-2 border-amber-200/60 text-sm font-bold text-amber-50 shadow-md" style={{ background: ["linear-gradient(145deg,#765448,#342521)", "linear-gradient(145deg,#52645e,#26342f)", "linear-gradient(145deg,#796848,#393020)"][b.book_id % 3] }} aria-hidden="true">{b.book_title.slice(0, 1).toUpperCase()}</span>
+          <div className="min-w-0">
           <p className="font-semibold text-slate-900 dark:text-slate-100">{b.book_title}</p>
           <p className="text-xs text-slate-500">{b.author || "Unknown Author"}</p>
+          </div>
         </div>
       ),
     },
@@ -234,46 +238,70 @@ export const LibraryPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Library Management</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">Catalog inventory, book circulation, and return tracking</p>
+      <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-900 shadow-xs dark:border-slate-800">
+        <img
+          src={libraryBannerImg}
+          alt="CampusCore university library interior"
+          className="h-44 w-full object-cover opacity-55 sm:h-48"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-slate-950/30" />
+        <div className="absolute inset-0 flex flex-col justify-between p-5 sm:flex-row sm:items-end sm:p-6">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Academic Resource Center</p>
+            <h1 className="mt-1 text-2xl font-bold text-white sm:text-3xl">Library Management</h1>
+            <p className="mt-1 text-sm text-slate-200/90">Catalog inventory, book circulation, and return tracking</p>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-0">
+            {canSeeIssues && (
+              <div className="inline-flex rounded-xl border border-white/20 bg-slate-950/60 p-1 backdrop-blur-md">
+                <button type="button" onClick={() => setTab("books")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${tab === "books" ? "bg-indigo-600 text-white" : "text-slate-200 hover:text-white"}`}>
+                  Catalog ({books.length})
+                </button>
+                <button type="button" onClick={() => setTab("issues")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${tab === "issues" ? "bg-indigo-600 text-white" : "text-slate-200 hover:text-white"}`}>
+                  Issued Books ({issues.length})
+                </button>
+              </div>
+            )}
+            {isAdmin && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setIssueModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-sm hover:bg-white/20"
+                >
+                  <BookPlus className="h-4 w-4" />
+                  Issue Book
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingBook(null);
+                    setBookForm({ book_title: "", author: "", isbn: "", publisher: "", total_copies: "1", available_copies: "1" });
+                    setBookModal(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add Book
+                </button>
+              </>
+            )}
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {canSeeIssues && (
-            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
-              <button type="button" onClick={() => setTab("books")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${tab === "books" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`}>
-                Catalog ({books.length})
-              </button>
-              <button type="button" onClick={() => setTab("issues")} className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${tab === "issues" ? "bg-indigo-600 text-white" : "text-slate-600 dark:text-slate-300"}`}>
-                Issued Books ({issues.length})
-              </button>
-            </div>
-          )}
-          {isAdmin && (
-            <>
-              <button
-                type="button"
-                onClick={() => setIssueModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-              >
-                <BookPlus className="h-4 w-4" />
-                Issue Book
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingBook(null);
-                  setBookForm({ book_title: "", author: "", isbn: "", publisher: "", total_copies: "1", available_copies: "1" });
-                  setBookModal(true);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-              >
-                <Plus className="h-4 w-4" />
-                Add Book
-              </button>
-            </>
-          )}
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="flex items-center gap-3 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white p-4 dark:border-indigo-950 dark:from-indigo-950/40 dark:to-slate-900">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-900/70 dark:text-indigo-300"><BookOpen className="h-5 w-5" /></span>
+          <div><p className="text-xs font-medium text-slate-500 dark:text-slate-400">Titles in catalog</p><p className="text-xl font-bold text-slate-900 dark:text-white">{books.length}</p></div>
+        </div>
+        <div className="flex items-center gap-3 rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-4 dark:border-emerald-950 dark:from-emerald-950/30 dark:to-slate-900">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-900/70 dark:text-emerald-300"><BookMarked className="h-5 w-5" /></span>
+          <div><p className="text-xs font-medium text-slate-500 dark:text-slate-400">Copies available</p><p className="text-xl font-bold text-slate-900 dark:text-white">{books.reduce((sum, book) => sum + book.available_copies, 0)}</p></div>
+        </div>
+        <div className="flex items-center gap-3 rounded-2xl border border-amber-100 bg-gradient-to-br from-amber-50 to-white p-4 dark:border-amber-950 dark:from-amber-950/30 dark:to-slate-900">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-900/70 dark:text-amber-300"><BookPlus className="h-5 w-5" /></span>
+          <div><p className="text-xs font-medium text-slate-500 dark:text-slate-400">Currently issued</p><p className="text-xl font-bold text-slate-900 dark:text-white">{issues.filter((issue) => !issue.return_date).length}</p></div>
         </div>
       </div>
 

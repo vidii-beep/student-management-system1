@@ -2,8 +2,9 @@ import React from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { ShieldAlert } from "lucide-react";
 import { AppShell } from "./components/layout/AppShell";
+import ClickSpark from "./components/ui/ClickSpark";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
-import { ThemeProvider } from "./contexts/ThemeContext";
+import { ThemeProvider, useTheme } from "./contexts/ThemeContext";
 import { ToastProvider } from "./contexts/ToastContext";
 import { AcademicCalendarPage } from "./pages/AcademicCalendarPage";
 import { AnnouncementsPage } from "./pages/AnnouncementsPage";
@@ -85,13 +86,30 @@ const AppRoutes: React.FC = () => {
   );
 };
 
+const SparkShell: React.FC = () => {
+  const { theme } = useTheme();
+  return (
+    <ClickSpark
+      sparkColor={theme === "dark" ? ["#ffffff", "#a5b4fc", "#38bdf8"] : ["#4f46e5", "#0ea5e9", "#f59e0b"]}
+      shape="line"
+      sparkCount={8}
+      sparkSize={14}
+      sparkRadius={30}
+      duration={500}
+      className="min-h-screen"
+    >
+      <AppRoutes />
+    </ClickSpark>
+  );
+};
+
 export const App: React.FC = () => {
   return (
     <ThemeProvider>
       <ToastProvider>
         <AuthProvider>
           <BrowserRouter>
-            <AppRoutes />
+            <SparkShell />
           </BrowserRouter>
         </AuthProvider>
       </ToastProvider>
