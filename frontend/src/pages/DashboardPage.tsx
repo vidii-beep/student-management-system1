@@ -32,6 +32,7 @@ import {
   YAxis,
 } from "recharts";
 import { StatCard } from "../components/ui/StatCard";
+import AnimatedContent from "../components/ui/AnimatedContent";
 import { StatusBadge } from "../components/ui/StatusBadge";
 import { useAuth } from "../contexts/AuthContext";
 import { apiClient } from "../services/apiClient";
@@ -164,7 +165,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* 8 KPI Stat Cards */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <AnimatedContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" trigger="mount" distance={12} duration={0.5} initialOpacity={0.2} stagger={0.07} scale={0.98}>
           <StatCard title="Total Students" value={stats.total_students ?? 0} subtitle="Enrolled student profiles" icon={<GraduationCap className="h-5 w-5" />} accent="indigo" />
           <StatCard title="Total Faculty" value={stats.total_faculty ?? 0} subtitle="Academic staff" icon={<UserCheck className="h-5 w-5" />} accent="sky" />
           <StatCard title="Departments" value={stats.total_departments ?? 0} subtitle="Academic units" icon={<Building2 className="h-5 w-5" />} accent="indigo" />
@@ -175,7 +176,7 @@ export const DashboardPage: React.FC = () => {
           <StatCard title="Pending Fees" value={formatCurrency(stats.pending_fee_amount)} subtitle="Outstanding balance" icon={<CreditCard className="h-5 w-5" />} accent="rose" />
           <StatCard title="Attendance" value={attendanceRate} suffix="%" subtitle={`${attendanceTotal} recorded sessions`} icon={<ClipboardCheck className="h-5 w-5" />} accent="emerald" />
           <StatCard title="Avg Exam Score" value={examAverage} suffix="%" subtitle="Across recorded examinations" icon={<Award className="h-5 w-5" />} accent="amber" />
-        </div>
+        </AnimatedContent>
 
         {/* Charts Row 1 */}
         <div className="grid gap-6 lg:grid-cols-12">
@@ -382,12 +383,12 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <AnimatedContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" trigger="mount" distance={12} duration={0.5} initialOpacity={0.2} stagger={0.07} scale={0.98}>
           <StatCard title="Assigned Subjects" value={facultyMetric("assigned_subjects", assignedSubjects.length)} icon={<BookOpen className="h-5 w-5" />} accent="indigo" valueSize="large" />
           <StatCard title="Assigned Students" value={Number.isFinite(assignedStudents) && assignedStudents >= 0 ? assignedStudents : 0} icon={<GraduationCap className="h-5 w-5" />} accent="sky" valueSize="large" />
           <StatCard title="Timetable Slots" value={facultyMetric("timetable_classes", timetable.length)} icon={<CalendarClock className="h-5 w-5" />} accent="emerald" valueSize="large" />
           <StatCard title="Subject Exams" value={facultyMetric("upcoming_exams", upcomingExams.length)} icon={<Award className="h-5 w-5" />} accent="amber" valueSize="large" />
-        </div>
+        </AnimatedContent>
 
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
@@ -479,12 +480,12 @@ export const DashboardPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <AnimatedContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" trigger="mount" distance={12} duration={0.5} initialOpacity={0.2} stagger={0.07} scale={0.98}>
         <StatCard title="Attendance" value={Number(stats.attendance_percentage ?? 0)} suffix="%" subtitle={`${stats.attendance_total ?? 0} total sessions`} icon={<ClipboardCheck className="h-5 w-5" />} accent="emerald" />
         <StatCard title="Assessments" value={stats.exams_taken ?? 0} subtitle="Graded exams" icon={<Award className="h-5 w-5" />} accent="indigo" />
         <StatCard title="Pending Fee" value={formatCurrency(feeSummary.pending_balance)} subtitle={`Paid ${formatCurrency(feeSummary.total_paid)}`} icon={<CreditCard className="h-5 w-5" />} accent={feeSummary.pending_balance > 0 ? "amber" : "emerald"} />
         <StatCard title="Issued Books" value={stats.issued_books ?? 0} subtitle="Currently borrowed" icon={<BookMarked className="h-5 w-5" />} accent="sky" />
-      </div>
+      </AnimatedContent>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">

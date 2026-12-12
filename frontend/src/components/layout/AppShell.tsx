@@ -12,26 +12,21 @@ import {
   Database,
   FlaskConical,
   GraduationCap,
-  KeyRound,
   LayoutDashboard,
   Layers,
   LogOut,
   Megaphone,
-  Moon,
   RotateCcw,
   Shield,
-  Sun,
   UserCheck,
   Users,
   WalletCards,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useToast } from "../../contexts/ToastContext";
-import { useTheme } from "../../contexts/ThemeContext";
-import { apiClient } from "../../services/apiClient";
 import { resetDemoDb } from "../../services/demoStore";
 import { UserRole } from "../../types/models";
-import { Modal } from "../ui/Modal";
+import AnimatedContent from "../ui/AnimatedContent";
 import ShinyText from "../ui/ShinyText";
 import StaggeredMenu from "../ui/StaggeredMenu";
 import { StatusBadge } from "../ui/StatusBadge";
@@ -64,13 +59,8 @@ const NAV_ITEMS: NavItem[] = [
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, demoMode, toggleDemoMode, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const { showToast } = useToast();
   const location = useLocation();
-  const [pwdOpen, setPwdOpen] = useState(false);
-  const [currentPwd, setCurrentPwd] = useState("");
-  const [newPwd, setNewPwd] = useState("");
-  const [savingPwd, setSavingPwd] = useState(false);
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
 
   if (!user) return null;
@@ -92,31 +82,15 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     window.location.reload();
   };
 
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSavingPwd(true);
-    try {
-      const res = await apiClient.changePassword(currentPwd, newPwd);
-      showToast(res.detail, "success");
-      setPwdOpen(false);
-      setCurrentPwd("");
-      setNewPwd("");
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : "Failed to update password.", "error");
-    } finally {
-      setSavingPwd(false);
-    }
-  };
-
   const renderNavLinks = () => (
-    <div className="flex-1 space-y-4 overflow-y-auto px-3 py-4">
+    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-4">
       {sections.map((sec) => (
         <div key={sec}>
           <button type="button" onClick={() => setCollapsedSections((state) => ({ ...state, [sec]: !state[sec] }))}
             className="mb-1.5 flex w-full items-center justify-between px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-amber-200/55 transition hover:text-amber-100">
             <span>{sec}</span><ChevronDown className={`h-3.5 w-3.5 transition-transform ${collapsedSections[sec] ? "-rotate-90" : ""}`} />
           </button>
-          {!collapsedSections[sec] && <div className="space-y-1">
+          <div className={`nav-section-links ${collapsedSections[sec] ? "is-collapsed" : ""}`} aria-hidden={Boolean(collapsedSections[sec])} inert={Boolean(collapsedSections[sec])}>
             {visibleItems
               .filter((i) => i.section === sec)
               .map((item) => (
@@ -136,16 +110,16 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   <span className="truncate">{item.label}</span>
                 </NavLink>
               ))}
-          </div>}
+          </div>
         </div>
       ))}
     </div>
   );
 
   return (
-    <div className="app-shell flex min-h-screen text-slate-100">
+    <div className="app-shell flex h-dvh min-h-0 overflow-hidden text-slate-100">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-[17rem] shrink-0 flex-col border-r border-white/[0.07] bg-[#151210]/90 lg:flex">
+      <aside className="sticky top-0 hidden h-full min-h-0 w-[17rem] shrink-0 flex-col border-r border-white/[0.07] bg-[#151210]/90 lg:flex">
         <div className="flex h-[76px] items-center gap-3 border-b border-white/[0.07] px-5">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-200/20 bg-gradient-to-br from-rose-200/15 to-amber-200/5 text-amber-100 shadow-[0_0_28px_rgba(214,164,130,.12)]">
             <GraduationCap className="h-5 w-5" />
@@ -179,7 +153,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       </aside>
 
       {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="app-content-pane flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain">
         {demoMode && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900 dark:border-amber-900/70 dark:bg-amber-950/60 dark:text-amber-200">
             <div className="flex items-center gap-2">
@@ -244,81 +218,22 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
             <button
               type="button"
-              onClick={toggleTheme}
-              className="rounded-xl border border-white/10 p-2 text-slate-300 hover:bg-white/5"
-              aria-label="Toggle color theme"
-            >
-              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setPwdOpen(true)}
-              className="hidden items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2 text-xs font-medium text-slate-300 hover:border-rose-200/20 hover:bg-white/5 sm:inline-flex"
-            >
-              <KeyRound className="h-3.5 w-3.5" />
-              Password
-            </button>
-
-            <button
-              type="button"
               onClick={logout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2 text-xs font-medium text-slate-300 hover:border-rose-200/20 hover:bg-rose-300/10 hover:text-rose-100"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-amber-100/30 bg-gradient-to-br from-[#f4e5d5] to-[#d9b99f] px-4 py-2.5 text-xs font-bold text-[#251912] shadow-[0_8px_24px_rgba(0,0,0,.22)] transition hover:-translate-y-0.5 hover:from-[#fff3e4] hover:to-[#e8c9ad] hover:shadow-[0_10px_28px_rgba(0,0,0,.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-100/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#171412]"
             >
-              <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Sign Out</span>
+              <LogOut className="h-4 w-4" />
+              <span>Sign Out</span>
             </button>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1480px] flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1480px] flex-1 p-4 sm:p-6 lg:p-8">
+          <AnimatedContent key={location.pathname} trigger="mount" distance={10} duration={0.38} initialOpacity={0.25} scale={0.995}>
+            {children}
+          </AnimatedContent>
+        </main>
       </div>
 
-      <Modal open={pwdOpen} onClose={() => setPwdOpen(false)} title="Change Account Password" size="sm">
-        <form onSubmit={handleChangePassword} className="space-y-4">
-          <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Current Password
-            </label>
-            <input
-              type="password"
-              required
-              value={currentPwd}
-              onChange={(e) => setCurrentPwd(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-              New Password (min 8 characters)
-            </label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={newPwd}
-              onChange={(e) => setNewPwd(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-            />
-          </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setPwdOpen(false)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium dark:border-slate-700"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={savingPwd}
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-            >
-              {savingPwd ? "Updating..." : "Update Password"}
-            </button>
-          </div>
-        </form>
-      </Modal>
     </div>
   );
 };

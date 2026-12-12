@@ -82,15 +82,18 @@ export function DataTable<T>({
       )}
 
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead>
+        <table
+          className="enterprise-table w-full border-collapse text-left text-sm"
+          style={{ minWidth: `${Math.max(680, columns.length * 145)}px` }}
+        >
+          <thead className="enterprise-table-head">
             <tr className="border-b border-slate-200/80 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
               {columns.map((col) => {
                 const key = col.sortKey || col.key;
                 const isAsc = ordering === key;
                 const isDesc = ordering === `-${key}`;
                 return (
-                  <th key={col.key} className={`whitespace-nowrap px-4 py-3 ${col.className || ""}`}>
+                  <th key={col.key} className={`px-4 py-3 ${col.className || ""}`}>
                     {col.sortable && onOrderingChange ? (
                       <button
                         type="button"
@@ -136,7 +139,7 @@ export function DataTable<T>({
               data.map((row) => (
                 <tr
                   key={getRowKey(row)}
-                  className="transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                  className="enterprise-table-row transition hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
                 >
                   {columns.map((col) => (
                     <td key={col.key} className={`px-4 py-3 text-slate-700 dark:text-slate-200 ${col.className || ""}`}>

@@ -47,7 +47,7 @@ const AppRoutes: React.FC = () => {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-amber-200 border-t-transparent" />
       </div>
     );
   }
@@ -55,8 +55,9 @@ const AppRoutes: React.FC = () => {
   if (!user) {
     return (
       <Routes>
+        <Route path="/" element={<LoginPage />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     );
   }
@@ -90,7 +91,7 @@ const SparkShell: React.FC = () => {
   const { theme } = useTheme();
   return (
     <ClickSpark
-      sparkColor={theme === "dark" ? ["#ffffff", "#a5b4fc", "#38bdf8"] : ["#4f46e5", "#0ea5e9", "#f59e0b"]}
+      sparkColor={theme === "dark" ? ["#fff7ed", "#f5d6a9", "#d6b68a"] : ["#f5d6a9", "#d6b68a", "#fff7ed"]}
       shape="line"
       sparkCount={8}
       sparkSize={14}
